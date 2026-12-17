@@ -54,6 +54,14 @@ const ids = new Set(listed.map((post) => post.id));
 if (ids.size !== listed.length) {
   throw new Error("the same post is listed more than once");
 }
+// X ids grow with time, so a list kept in posting order has strictly
+// increasing ids. Enforcing that order keeps the summary stable and
+// catches a list assembled from the wrong round's posts.
+for (let index = 1; index < listed.length; index += 1) {
+  if (BigInt(listed[index].id) <= BigInt(listed[index - 1].id)) {
+    throw new Error("posts must be listed in the order they were posted");
+  }
+}
 
 const summary = {
   round: "boost-x-daily-20261216-2000",
